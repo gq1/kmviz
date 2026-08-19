@@ -1,0 +1,37 @@
+[plugins.kmviz_instance_plugin]
+
+[databases]
+
+[databases.TARA]
+type = "kmindex-server"
+[databases.TARA.params]
+url = "kmindex-service"
+port = 8080
+[databases.TARA.metadata]
+type = "mysql"
+[databases.TARA.metadata.params]
+host = "metadata-service"
+database = "taradb"
+user = "root"
+password = "password"
+idx = "Sample"
+table = "metadata"
+geodata = { latitude = "Lat", longitude = "Long"}
+
+[cache]
+
+[cache.serverside]
+type = "redis"
+params.host = "redis-service"
+params.db = 0
+params.default_timeout = 86400
+
+[cache.manager]
+type = "disk"
+params.directory = "./kmviz_manager_cache"
+
+[cache.result]
+type = "redis"
+params.host = "redis-service"
+params.db = 1
+params.default_timeout = 86400

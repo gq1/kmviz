@@ -1,0 +1,49 @@
+services:
+  kmindex-service:
+    # Must match the kmindex_version recorded in index.json; 0.6.0 aborts on 0.5.2 indexes.
+    image: tlemane/kmindex:0.5.2
+    volumes:
+      - /data:/home
+    entrypoint: kmindex-server
+    command: "--index /home/index -a 0.0.0.0 --port 8080 -d /home/kmindex_logs"
+    ports:
+      - "8080:8080"
+
+  metadata-service:
+    container_name: metadata-service_cnt
+    image: mysql/mysql-server
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_ROOT_HOST: '%'
+    volumes:
+      - mysql-storage:/var/lib/mysql
+      - ./init.sql:/home/init.sql            # Instructions to create the db and the table
+    command: "--init-file /home/init.sql"
+    ports:
+      - "3306:3306"
+
+  redis-service:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+  
+  kmviz-service:
+    build:
+      context: ./kmviz_with_plugins
+      dockerfile: Dockerfile
+    volumes:
+      - ./kmviz_directory:/home/
+    depends_on:
+      - kmindex-service
+      - metadata-service
+      - redis-service
+    command: "-w 1 -b 0.0.0.0:5000"
+    ports:
+      - "5000:5000"
+
+# Create a /var/lib/docker/volumes/mysql-storage on the host to
+# store the db data in a persistent way.
+# 'docker compose down' will not remove the volume
+# Use 'docker compose down -v' to delete the volume (and data)
+volumes:
+  mysql-storage:
