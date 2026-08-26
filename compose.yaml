@@ -1,7 +1,7 @@
 services:
   kmindex-service:
     # Must match the kmindex_version recorded in index.json; 0.6.0 aborts on 0.5.2 indexes.
-    image: tlemane/kmindex:0.5.2
+    image: tlemane/kmindex:0.6.0
     volumes:
       - /data:/home
     entrypoint: kmindex-server
