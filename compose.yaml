@@ -1,7 +1,10 @@
 services:
   kmindex-service:
-    # Must match the kmindex_version recorded in index.json; 0.6.0 aborts on 0.5.2 indexes.
-    image: tlemane/kmindex:0.5.2
+    # Built locally: the published tlemane/kmindex images crash on startup with
+    # 'fmt::v9::format_error: argument not found' (spdlog/fmt mismatch).
+    build:
+      context: ./kmindex_server
+      dockerfile: Dockerfile
     volumes:
       - /data:/home
     entrypoint: kmindex-server
@@ -37,7 +40,7 @@ services:
       - kmindex-service
       - metadata-service
       - redis-service
-    command: "-w 1 -b 0.0.0.0:5000"
+    command: "-w 1 -u 0.0.0.0 -p 5000"
     ports:
       - "5000:5000"
 
